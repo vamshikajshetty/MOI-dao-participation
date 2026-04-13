@@ -56,7 +56,7 @@ Open-source project management
 General DAO applications
 Conclusion
 
-This project shows a simple way to make DAO governance more fair by rewarding participation instead of wealth.
+This project demonstrates a practical approach to make DAO governance more fair by rewarding participation instead of wealth.
 
 
 
