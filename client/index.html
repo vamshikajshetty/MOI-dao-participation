@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MOI Participation DAO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f0f1a; color: #e2e8f0; min-height: 100vh; padding: 20px; }
+    h1 { text-align: center; font-size: 2em; color: #818cf8; margin-bottom: 4px; }
+    .subtitle { text-align: center; color: #64748b; margin-bottom: 24px; font-size: 0.95em; }
+    .card { background: #1e1e2e; border: 1px solid #2d2d3f; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 1em; color: #94a3b8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    input { background: #0f0f1a; border: 1px solid #2d2d3f; color: #e2e8f0; padding: 10px 14px; border-radius: 8px; width: 100%; margin-bottom: 10px; font-size: 0.95em; }
+    button { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: 600; margin: 4px; transition: opacity 0.2s; }
+    button:hover { opacity: 0.85; }
+    .btn-primary { background: #4f46e5; color: white; }
+    .btn-success { background: #059669; color: white; }
+    .btn-danger  { background: #dc2626; color: white; }
+    .btn-info    { background: #0891b2; color: white; }
+    .rep-score { font-size: 3em; font-weight: bold; color: #818cf8; text-align: center; padding: 10px 0; }
+    .rep-label { text-align: center; color: #64748b; font-size: 0.85em; margin-bottom: 8px; }
+    .status { padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-size: 0.9em; }
+    .status.success { background: #064e3b; color: #6ee7b7; }
+    .status.error   { background: #450a0a; color: #fca5a5; }
+    .status.info    { background: #1e3a5f; color: #93c5fd; }
+    .vote-result { margin-top: 12px; padding: 12px; background: #0f0f1a; border-radius: 8px; font-size: 0.9em; }
+    .vote-bar-wrap { background: #2d2d3f; border-radius: 4px; height: 8px; margin: 6px 0; }
+    .vote-bar { height: 8px; border-radius: 4px; }
+    .vote-for     { background: #059669; }
+    .vote-against { background: #dc2626; }
+    .connected-address { font-size: 0.75em; color: #4ade80; margin-top: 8px; word-break: break-all; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <h1>&#x1F5F3;&#xFE0F; MOI Participation DAO</h1>
+  <p class="subtitle">Vote weight = your reputation. Earned by participating &mdash; not by being rich.</p>
+
+  <div class="card">
+    <h2>&#x1F510; Connect Wallet</h2>
+    <input id="mnemonic" type="password" placeholder="Enter your 12-word mnemonic..." />
+    <button class="btn-primary" id="connectBtn">Connect</button>
+    <div id="addressDisplay"></div>
+  </div>
+
+  <div class="card">
+    <h2>&#x2B50; Your Reputation Score</h2>
+    <p class="rep-label">This is your VOTE WEIGHT &mdash; on MOI it lives with YOU, not in a contract</p>
+    <div class="rep-score" id="repScore">&mdash;</div>
+    <div style="text-align:center">
+      <button class="btn-primary" id="joinBtn">Join DAO (+1 rep)</button>
+      <button class="btn-info" id="refreshBtn">Refresh</button>
+    </div>
+    <div id="repStatus"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>&#x1F4DD; Create Proposal</h2>
+      <p style="color:#64748b; font-size:0.85em; margin-bottom:10px">Slot 0 = Proposal A, Slot 1 = B</p>
+      <input id="propSlot" type="number" placeholder="Slot (0 or 1)" min="0" max="1" />
+      <button class="btn-success" id="propBtn">Submit (+15 rep)</button>
+      <div id="propStatus"></div>
+    </div>
+    <div class="card">
+      <h2>&#x1F5F3;&#xFE0F; Vote on Proposal</h2>
+      <p style="color:#64748b; font-size:0.85em; margin-bottom:10px">Your rep score = your vote weight</p>
+      <input id="voteSlot" type="number" placeholder="Slot (0 or 1)" min="0" max="1" />
+      <button class="btn-success" id="voteForBtn">&#x2705; Vote For (+5 rep)</button>
+      <button class="btn-danger"  id="voteAgainstBtn">&#x274C; Vote Against (+5 rep)</button>
+      <div id="voteStatus"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>&#x1F4CA; Proposal Results</h2>
+    <button class="btn-info" id="resultsBtn">View Results</button>
+    <div id="voteResult"></div>
+  </div>
+
+  <div class="card">
+    <h2>&#x1F4A1; Why MOI Changes Everything</h2>
+    <table style="width:100%; font-size:0.85em; border-collapse:collapse;">
+      <tr style="color:#64748b;">
+        <th style="padding:8px; text-align:left"></th>
+        <th style="padding:8px; text-align:left">Ethereum DAO</th>
+        <th style="padding:8px; text-align:left">This MOI DAO</th>
+      </tr>
+      <tr style="border-top:1px solid #2d2d3f">
+        <td style="padding:8px; color:#94a3b8">Vote weight</td>
+        <td style="padding:8px; color:#f87171">Token balance (whales win)</td>
+        <td style="padding:8px; color:#4ade80">Reputation (participants win)</td>
+      </tr>
+      <tr style="border-top:1px solid #2d2d3f">
+        <td style="padding:8px; color:#94a3b8">State lives</td>
+        <td style="padding:8px; color:#f87171">Inside the contract</td>
+        <td style="padding:8px; color:#4ade80">With YOU (participant)</td>
+      </tr>
+      <tr style="border-top:1px solid #2d2d3f">
+        <td style="padding:8px; color:#94a3b8">Identity</td>
+        <td style="padding:8px; color:#f87171">Just an address</td>
+        <td style="padding:8px; color:#4ade80">Full participant context</td>
+      </tr>
+    </table>
+  </div>
+
+  <script type="module">
+    import * as MOISDK from "/sdk/index.js";
+    window.MOI = MOISDK;
+    console.log("SDK loaded:", Object.keys(MOISDK).slice(0, 10));
+  </script>
+
+  <script>
+    const LOGIC_ID = "0x200000000b6d6056ec3f6cee62dedf239542ae0824e63cbe6631b8f100000000";
+    const RPC_URL  = "https://dev.voyage-rpc.moi.technology/devnet";
+    const DERIVE   = "m/44'/6174'/7020'/0/0";
+    const FUEL     = { fuel_price: 1, fuel_limit: 3000 };
+
+    let logicDriver = null;
+
+    function showStatus(id, msg, type = "info") {
+      document.getElementById(id).innerHTML = `<div class="status ${type}">${msg}</div>`;
+    }
+
+    // CONNECT
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      try {
+        showStatus("addressDisplay", "Connecting...", "info");
+        const mnemonic = document.getElementById("mnemonic").value.trim();
+        const provider = new MOI.JsonRpcProvider(RPC_URL);
+        const wallet   = await MOI.Wallet.fromMnemonic(mnemonic, DERIVE);
+        wallet.connect(provider);
+        logicDriver = await MOI.getLogicDriver(LOGIC_ID, wallet);
+        const addr = (await wallet.getIdentifier()).toString();
+        document.getElementById("addressDisplay").innerHTML =
+          `<div class="connected-address">&#x2705; Connected: ${addr}</div>`;
+        loadRep();
+      } catch (e) {
+        showStatus("addressDisplay", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // JOIN
+    document.getElementById("joinBtn").addEventListener("click", async () => {
+      if (!logicDriver) return showStatus("repStatus", "Connect wallet first!", "error");
+      try {
+        showStatus("repStatus", "Joining DAO...", "info");
+        const res = await logicDriver.routines.Join().send(FUEL);
+        await res.result();
+        showStatus("repStatus", "&#x2705; Joined! Reputation initialized.", "success");
+        loadRep();
+      } catch (e) {
+        showStatus("repStatus", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // REFRESH
+    document.getElementById("refreshBtn").addEventListener("click", loadRep);
+
+    // CREATE PROPOSAL
+    document.getElementById("propBtn").addEventListener("click", async () => {
+      if (!logicDriver) return showStatus("propStatus", "Connect wallet first!", "error");
+      try {
+        const slot = parseInt(document.getElementById("propSlot").value) || 0;
+        showStatus("propStatus", "Creating proposal...", "info");
+        const res = await logicDriver.routines.CreateProposal(slot).send(FUEL);
+        await res.result();
+        showStatus("propStatus", "&#x2705; Proposal created! +15 rep earned.", "success");
+        loadRep();
+      } catch (e) {
+        showStatus("propStatus", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // VOTE FOR
+    document.getElementById("voteForBtn").addEventListener("click", async () => {
+      if (!logicDriver) return showStatus("voteStatus", "Connect wallet first!", "error");
+      try {
+        const slot = parseInt(document.getElementById("voteSlot").value) || 0;
+        showStatus("voteStatus", "Voting FOR...", "info");
+        const res = await logicDriver.routines.VoteFor(slot).send(FUEL);
+        await res.result();
+        showStatus("voteStatus", "&#x2705; Voted FOR! +5 rep earned.", "success");
+        loadRep();
+      } catch (e) {
+        showStatus("voteStatus", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // VOTE AGAINST
+    document.getElementById("voteAgainstBtn").addEventListener("click", async () => {
+      if (!logicDriver) return showStatus("voteStatus", "Connect wallet first!", "error");
+      try {
+        const slot = parseInt(document.getElementById("voteSlot").value) || 0;
+        showStatus("voteStatus", "Voting AGAINST...", "info");
+        const res = await logicDriver.routines.VoteAgainst(slot).send(FUEL);
+        await res.result();
+        showStatus("voteStatus", "&#x2705; Voted AGAINST! +5 rep earned.", "success");
+        loadRep();
+      } catch (e) {
+        showStatus("voteStatus", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // VIEW RESULTS
+    document.getElementById("resultsBtn").addEventListener("click", async () => {
+      if (!logicDriver) return showStatus("voteResult", "Connect wallet first!", "error");
+      try {
+        showStatus("voteResult", "Loading results...", "info");
+        const forRes     = await logicDriver.routines.GetVotesFor().call();
+        const againstRes = await logicDriver.routines.GetVotesAgainst().call();
+        const countRes   = await logicDriver.routines.ProposalCount().call();
+        const forResult     = await forRes.result();
+        const againstResult = await againstRes.result();
+        const countResult   = await countRes.result();
+        const f     = Number(forResult.output?.f ?? 0);
+        const a     = Number(againstResult.output?.a ?? 0);
+        const count = Number(countResult.output?.count ?? 0);
+        const total = f + a || 1;
+        document.getElementById("voteResult").innerHTML = `
+          <div class="vote-result">
+            <div style="margin-bottom:8px; color:#94a3b8">Total proposals created: <strong style="color:#e2e8f0">${count}</strong></div>
+            <div>&#x2705; FOR: <strong>${f}</strong> votes</div>
+            <div class="vote-bar-wrap"><div class="vote-bar vote-for" style="width:${Math.round(f/total*100)}%"></div></div>
+            <div>&#x274C; AGAINST: <strong>${a}</strong> votes</div>
+            <div class="vote-bar-wrap"><div class="vote-bar vote-against" style="width:${Math.round(a/total*100)}%"></div></div>
+            <div style="color:#64748b; margin-top:8px; font-size:0.8em">
+              Total votes cast: ${f + a}
+            </div>
+          </div>`;
+      } catch (e) {
+        showStatus("voteResult", "&#x274C; " + e.message, "error");
+      }
+    });
+
+    // LOAD REPUTATION
+    async function loadRep() {
+      if (!logicDriver) return;
+      try {
+        const res    = await logicDriver.routines.MyRep().call();
+        const result = await res.result();
+        document.getElementById("repScore").innerText = result.output?.rep?.toString() ?? "0";
+      } catch (e) {
+        document.getElementById("repScore").innerText = "?";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+coco DAOLogic
+
+state logic:
+    proposal_count U64
+    p0_for U64
+    p0_against U64
+
+state actor:
+    reputation U64
+    votes_cast U64
+    is_member Bool
+
+endpoint deploy Init():
+    mutate 0 -> DAOLogic.Logic.proposal_count
+    mutate 0 -> DAOLogic.Logic.p0_for
+    mutate 0 -> DAOLogic.Logic.p0_against
+
+endpoint dynamic Join():
+    mutate true -> DAOLogic.Sender.is_member
+    mutate 1 -> DAOLogic.Sender.reputation
+    mutate 0 -> DAOLogic.Sender.votes_cast
+
+endpoint dynamic CreateProposal(slot U64):
+    mutate rep <- DAOLogic.Sender.reputation:
+        rep += 15
+    mutate cnt <- DAOLogic.Logic.proposal_count:
+        cnt += 1
+
+endpoint dynamic VoteFor(slot U64):
+    mutate f <- DAOLogic.Logic.p0_for:
+        f += 1
+    mutate rep <- DAOLogic.Sender.reputation:
+        rep += 5
+    mutate vc <- DAOLogic.Sender.votes_cast:
+        vc += 1
+
+endpoint dynamic VoteAgainst(slot U64):
+    mutate a <- DAOLogic.Logic.p0_against:
+        a += 1
+    mutate rep <- DAOLogic.Sender.reputation:
+        rep += 5
+    mutate vc <- DAOLogic.Sender.votes_cast:
+        vc += 1
+
+endpoint static MyRep() -> (rep U64):
+    observe rep <- DAOLogic.Sender.reputation
+
+endpoint static MyVotes() -> (vc U64):
+    observe vc <- DAOLogic.Sender.votes_cast
+
+endpoint static ProposalCount() -> (count U64):
+    observe count <- DAOLogic.Logic.proposal_count
+
+endpoint static GetVotesFor() -> (f U64):
+    observe f <- DAOLogic.Logic.p0_for
+
+endpoint static GetVotesAgainst() -> (a U64):
+    observe a <- DAOLogic.Logic.p0_against

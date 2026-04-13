@@ -1,0 +1,22 @@
+import express from "express";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const app = express();
+app.use("/sdk", express.static(join(__dirname, "node_modules/js-moi-sdk/lib.esm")));
+app.use("/js-moi-bip39", express.static(join(__dirname, "node_modules/js-moi-bip39/lib.esm")));
+app.use("/js-moi-constants", express.static(join(__dirname, "node_modules/js-moi-constants/lib.esm")));
+app.use("/js-moi-hdnode", express.static(join(__dirname, "node_modules/js-moi-hdnode/lib.esm")));
+app.use("/js-moi-logic", express.static(join(__dirname, "node_modules/js-moi-logic/lib.esm")));
+app.use("/js-moi-manifest", express.static(join(__dirname, "node_modules/js-moi-manifest/lib.esm")));
+app.use("/js-moi-providers", express.static(join(__dirname, "node_modules/js-moi-providers/lib.esm")));
+app.use("/js-moi-signer", express.static(join(__dirname, "node_modules/js-moi-signer/lib.esm")));
+app.use("/js-moi-utils", express.static(join(__dirname, "node_modules/js-moi-utils/lib.esm")));
+app.use("/js-moi-wallet", express.static(join(__dirname, "node_modules/js-moi-wallet/lib.esm")));
+app.use("/js-moi-interactions", express.static(join(__dirname, "node_modules/js-moi-interactions/lib.esm")));
+app.use("/js-moi-asset", express.static(join(__dirname, "node_modules/js-moi-asset/lib.esm")));
+app.use("/js-moi-identifiers", express.static(join(__dirname, "node_modules/js-moi-identifiers/lib.esm")));
+app.use(express.static(join(__dirname, "client")));
+app.listen(4000, () => {
+  console.log("DAO running at http://localhost:4000");
+});
