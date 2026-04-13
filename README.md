@@ -33,3 +33,31 @@ Clone the repository and install dependencies:
 git clone https://github.com/your-username/MOI-dao-participation.git
 cd moi-dao
 npm install
+```
+Deploy the contract:
+```bash
+node scripts/deploy.js
+```
+Interact with the contract:
+```bash
+node scripts/interact.js
+```
+Demo Output:
+
+Key Idea
+
+Instead of using tokens, this DAO uses participation as the basis for decision-making. Users who contribute more have more influence.
+
+Use Cases
+Student governance systems
+Community-driven platforms
+Open-source project management
+General DAO applications
+Conclusion
+
+This project shows a simple way to make DAO governance more fair by rewarding participation instead of wealth.
+
+
+
+
+
