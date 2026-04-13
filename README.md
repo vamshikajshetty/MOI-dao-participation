@@ -43,6 +43,7 @@ Interact with the contract:
 node scripts/interact.js
 ```
 Demo Output:
+https://github.com/vamshikajshetty/MOI-dao-participation/blob/main/Screenshot%202026-04-12%20121757.png
 
 Key Idea
 
