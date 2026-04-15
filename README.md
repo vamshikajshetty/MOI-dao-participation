@@ -42,6 +42,8 @@ Interact with the contract:
 ```bash
 node scripts/interact.js
 ```
+## Demo Video
+https://youtu.be/dUa2Y6sx8lA
 Demo Output:
 https://github.com/vamshikajshetty/MOI-dao-participation/blob/main/Screenshot%202026-04-12%20121757.png
 
