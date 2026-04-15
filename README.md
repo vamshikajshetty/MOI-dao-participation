@@ -30,7 +30,7 @@ The idea is simple: more activity leads to higher reputation, and reputation rep
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/your-username/MOI-dao-participation.git
+git clone https://github.com/vamshikajshetty/MOI-dao-participation.git
 cd moi-dao
 npm install
 ```
